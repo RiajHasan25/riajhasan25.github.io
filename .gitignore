@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+.dist/
+dist/
+.astro/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,36 @@
+---
+// Project card presents a concise overview, technology tags, and verified links only.
+const { project } = Astro.props;
+---
+<article class="project-card">
+  <div class="project-card__header">
+    <span class="project-card__icon" aria-hidden="true">{project.monogram}</span>
+    <div class="min-w-0">
+      <p class="project-card__subtitle">{project.subtitle}</p>
+      <h3 class="project-card__title">{project.name}</h3>
+    </div>
+    <span class="project-status">{project.status}</span>
+  </div>
+
+  <p class="project-card__description">{project.description}</p>
+
+  <div class="project-tech-block">
+    <p class="project-tech-label">Technologies</p>
+    <ul class="project-tech">
+      {project.technologies.map((technology) => <li>{technology}</li>)}
+    </ul>
+  </div>
+
+  <ul class="project-details">
+    {project.highlights.map((highlight) => <li>{highlight}</li>)}
+  </ul>
+
+  {project.repository && (
+    <a class="project-link" href={project.repository} target="_blank" rel="noreferrer">
+      {project.repositoryLabel || 'View project'}
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M7 17 17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  )}
+</article>

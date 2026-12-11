@@ -1,0 +1,269 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortfolioSidebar from '../components/PortfolioSidebar.jsx';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { portfolio } from '../data/portfolio.js';
+
+// Prefix public assets with Astro's configured base path for GitHub Pages.
+const assetPath = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+const profileImage = assetPath(portfolio.photo);
+const resumeHref = portfolio.resumeFile ? assetPath(portfolio.resumeFile) : '';
+
+// Optional navigation items appear only when there is real content to show.
+const navItems = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'education', label: 'Education' },
+  ...(portfolio.publications.length ? [{ id: 'publications', label: 'Publications' }] : []),
+  ...(portfolio.honors.length ? [{ id: 'honors', label: 'Honors' }] : []),
+  ...(portfolio.references.length ? [{ id: 'references', label: 'References' }] : []),
+  { id: 'resume', label: 'Resume' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<BaseLayout>
+  <div class="portfolio-frame" id="top">
+    <PortfolioSidebar
+      client:load
+      profile={{ ...portfolio, photo: profileImage }}
+      navItems={navItems}
+      socialLinks={portfolio.socialLinks}
+    />
+
+    <main class="main-content">
+      {/* Hero keeps the original reference's two-column introduction and profile image. */}
+      <header class="hero-section">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="hero-kicker-dot"></span> Available for meaningful opportunities</p>
+          <p class="hero-overline">Hello, I'm</p>
+          <h1>{portfolio.name}</h1>
+          <h2>{portfolio.role} <span class="hero-divider">/</span> {portfolio.focus}</h2>
+          <p class="hero-introduction">{portfolio.tagline} {portfolio.introduction}</p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">
+              Explore projects
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a class="button button-secondary" href="#contact">Get in touch</a>
+          </div>
+
+          <div class="hero-meta">
+            <span>{portfolio.location}</span>
+            <span class="hero-meta-separator"></span>
+            <span>Focused on building for the web</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-photo-frame">
+            <img src={profileImage} alt={`${portfolio.name} portrait`} class="hero-photo" />
+          </div>
+          <div class="hero-visual-note">
+            <span class="hero-visual-note-mark">&lt;/&gt;</span>
+            <span><strong>Learn.</strong> Build. Improve.</span>
+          </div>
+          <span class="hero-orbit hero-orbit-one"></span>
+          <span class="hero-orbit hero-orbit-two"></span>
+        </div>
+      </header>
+
+      <div class="content-inner">
+        {/* About section: a concise professional summary rather than an employment claim. */}
+        <section class="section-block" id="about">
+          <SectionHeading
+            eyebrow="A little introduction"
+            title="About me"
+            description="A quick look at my background, interests, and the way I approach software development."
+          />
+          <div class="about-copy">
+            {portfolio.about.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          <div class="about-facts">
+            <div class="about-fact"><span class="about-fact-label">Education</span><strong>Computer Science & Engineering</strong></div>
+            <div class="about-fact"><span class="about-fact-label">University</span><strong>Jashore University of Science and Technology</strong></div>
+            <div class="about-fact"><span class="about-fact-label">Primary focus</span><strong>Full-Stack Web Development</strong></div>
+          </div>
+        </section>
+
+        {/* Experience section explicitly describes independent development, not paid employment. */}
+        {portfolio.experience.length > 0 && (
+          <section class="section-block" id="experience">
+            <SectionHeading
+              eyebrow="Hands-on work"
+              title="Experience"
+              description="Independent development work and practical learning. Professional employment details can be added when applicable."
+            />
+            <div class="experience-listing">
+              {portfolio.experience.map((item) => (
+                <article class="experience-card">
+                  <div class="experience-card-topline">
+                    <div>
+                      <h3>{item.role}</h3>
+                      <p class="experience-organization">{item.organization}</p>
+                    </div>
+                    <span class="post-date">{item.period}</span>
+                  </div>
+                  <p class="post-text">{item.description}</p>
+                  <ul class="experience-highlights">
+                    {item.highlights.map((highlight) => <li>{highlight}</li>)}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Skill groups use compact tags inspired by the source design. */}
+        <section class="section-block" id="skills">
+          <SectionHeading
+            eyebrow="Tools of the trade"
+            title="Skills & technologies"
+            description="Technologies I use, practise, or am actively developing experience with."
+          />
+          <div class="skills-grid">
+            {portfolio.skillGroups.map((group) => (
+              <article class="skill-card">
+                <h3>{group.name}</h3>
+                <p>{group.description}</p>
+                <ul class="skill-tags">
+                  {group.skills.map((skill) => <li>{skill}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Project cards keep technology and repository information easy to scan. */}
+        <section class="section-block" id="projects">
+          <SectionHeading
+            eyebrow="Selected work"
+            title="Projects"
+            description="A selection of applications and interfaces I have worked on while building my development skills."
+          />
+          <div class="project-listing">
+            {portfolio.projects.map((project) => <ProjectCard project={project} />)}
+          </div>
+        </section>
+
+        {/* Education details stay deliberately date-neutral because no dates were provided. */}
+        <section class="section-block" id="education">
+          <SectionHeading
+            eyebrow="Academic background"
+            title="Education"
+            description="My formal academic background."
+          />
+          <div class="academic-listing">
+            {portfolio.education.map((item) => (
+              <article class="academic-card">
+                <div class="academic-card__header">
+                  <span class="academic-card__mark" aria-hidden="true">JU</span>
+                  <div>
+                    <h3>{item.institution}</h3>
+                    <p class="academic-qualification">{item.qualification}</p>
+                  </div>
+                </div>
+                <div class="academic-meta-row">
+                  <span>{item.period}</span>
+                  <p>{item.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Optional sections are rendered only after real entries are added in portfolio.js. */}
+        {portfolio.publications.length > 0 && (
+          <section class="section-block" id="publications">
+            <SectionHeading eyebrow="Writing and research" title="Publications" />
+            <div class="academic-listing">
+              {portfolio.publications.map((item) => (
+                <article class="academic-card"><h3>{item.title}</h3><p class="post-text">{item.description}</p></article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {portfolio.honors.length > 0 && (
+          <section class="section-block" id="honors">
+            <SectionHeading eyebrow="Recognition" title="Honors & awards" />
+            <div class="academic-listing">
+              {portfolio.honors.map((item) => (
+                <article class="academic-card"><h3>{item.title}</h3><p class="post-text">{item.description}</p></article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {portfolio.references.length > 0 && (
+          <section class="section-block" id="references">
+            <SectionHeading eyebrow="Professional network" title="References" />
+            <div class="academic-listing">
+              {portfolio.references.map((item) => (
+                <article class="academic-card"><h3>{item.name}</h3><p class="post-text">{item.description}</p></article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Resume file is opt-in so the site never links visitors to a missing PDF. */}
+        <section class="section-block" id="resume">
+          <SectionHeading
+            eyebrow="Downloadable profile"
+            title="Resume"
+            description="Keep a PDF copy of your latest CV here when you are ready to publish it."
+          />
+          <div class="resume-panel">
+            <div class="resume-panel-icon" aria-hidden="true">PDF</div>
+            <div class="resume-panel-copy">
+              <h3>{resumeHref ? 'My resume is ready' : 'Resume PDF not added yet'}</h3>
+              <p>
+                {resumeHref
+                  ? 'Download the latest resume as a PDF document.'
+                  : 'Place your PDF at public/files/resume.pdf and set resumeFile to “files/resume.pdf” in src/data/portfolio.js.'}
+              </p>
+            </div>
+            {resumeHref ? (
+              <a class="button button-primary" href={resumeHref} download>
+                Download CV
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            ) : <span class="resume-pending">Awaiting PDF</span>}
+          </div>
+        </section>
+
+        {/* Contact links intentionally use known public profiles; no email address is fabricated. */}
+        <section class="section-block" id="contact">
+          <SectionHeading
+            eyebrow="Let's connect"
+            title="Contact"
+            description="Have a project idea, collaboration opportunity, or development discussion? Reach me through one of these profiles."
+          />
+          <div class="contact-panel">
+            <div>
+              <h3>Let's build something useful.</h3>
+              <p>I am interested in thoughtful projects, collaborative learning, and opportunities to grow as a software developer.</p>
+            </div>
+            <div class="contact-actions">
+              <a class="button button-primary" href={portfolio.socialLinks.find((link) => link.icon === 'linkedin').href} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+              <a class="button button-secondary" href={portfolio.socialLinks.find((link) => link.icon === 'github').href} target="_blank" rel="noreferrer">View GitHub</a>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p>Designed and developed by <strong>{portfolio.name}</strong>.</p>
+          <a href="#top">Back to top ↑</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+</BaseLayout>
