@@ -3,7 +3,7 @@
 
 A high-performance, static-first personal portfolio built with **Astro**, **React**, and **Tailwind CSS v4**. Designed with a responsive sidebar layout, dark/light theme support, and centralized content management.
 
-**Live Demo:** [riajhasan25.github.io/riaj-hasan-portfolio](https://riajhasan25.github.io/riaj-hasan-portfolio/)
+**Live Demo:** [riajhasan25.github.io](https://riajhasan25.github.io/)
 
 ---
 
